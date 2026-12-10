@@ -204,8 +204,6 @@ class AutoClean(_PluginBase):
                     if clean_type in ["dest", "all"]:
                         dest_fileitem = schemas.FileItem(**history.dest_fileitem)
                         StorageChain().delete_file(dest_fileitem)
-                        # 删除记录
-                        _transferhis.delete(history.id)
                     # 删除源文件
                     if clean_type in ["src", "all"]:
                         src_fileitem = schemas.FileItem(**history.src_fileitem)
@@ -217,7 +215,10 @@ class AutoClean(_PluginBase):
                                 "src": history.src
                             }
                         )
-
+                    # 删除转移记录（dest / src / all 模式均删除）
+                    if clean_type in ["dest", "src", "all"]:
+                        _transferhis.delete(history.id)
+                
                 # 累加删除数量
                 del_transferhis_cnt += len(transferhis_list)
 
