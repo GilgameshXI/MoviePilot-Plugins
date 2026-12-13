@@ -17,6 +17,7 @@ from app.sdk.logging import logger
 from app.plugins import _PluginBase
 from app.schemas import NotificationType, DownloadHistory
 from app.schemas.types import EventType
+from app.chain.download import DownloadChain
 
 
 class AutoClean(_PluginBase):
@@ -27,7 +28,7 @@ class AutoClean(_PluginBase):
     # 插件图标
     plugin_icon = "clean.png"
     # 插件版本
-    plugin_version = "3.1.1"
+    plugin_version = "3.1.2"
     # 插件作者
     plugin_author = "thsrite"
     # 作者主页
@@ -218,7 +219,18 @@ class AutoClean(_PluginBase):
                     # 删除转移记录（dest / src / all 模式均删除）
                     if clean_type in ["dest", "src", "all"]:
                         _transferhis.delete(history.id)
-                
+
+                if clean_type in ["src", "all"]:
+                    ok = DownloadChain().remove_torrents(
+                        hashs=downloadhis.download_hash,
+                        delete_file=True,
+                        downloader=downloadhis.downloader
+                    )
+                    if ok:
+                        logger.info(f"已从下载器删除种子：{downloadhis.title} ({downloadhis.download_hash})")
+                    else:
+                        logger.warning(f"从下载器删除种子失败或种子已不存在：{downloadhis.download_hash}")
+
                 # 累加删除数量
                 del_transferhis_cnt += len(transferhis_list)
 
